@@ -1,0 +1,184 @@
+######################################################################################
+PARTIDA ESTRELA-TRIÂNGULO - SIMULAÇÃO EM BANCADA COM LEDS
+######################################################################################
+
+REGRAS DA SIMULAÇÃO
+
+- LED aceso = contato fechado (condução).
+- Contatos NF (CT_21_22_K2 e CT_21_22_K3) ficam FECHADOS (LED aceso) em repouso.
+- Os demais contatos (NA), as bobinas e os terminais ficam APAGADOS em repouso.
+- Cada grupo de terminais usa 1 saída do microcontrolador que aciona 3 LEDs
+  (cada LED com seu próprio resistor).
+- O temporizador (BBKT) é por software (HAL_GetTick), sem relê externo.
+
+######################################################################################
+LISTA DE PINOS (17 no total: 2 entradas + 15 saídas)
+######################################################################################
+
+ENTRADAS (2)
+Nome            Tipo      Descrição
+
+BB0             Entrada   Botoeira de emergência (pressionada = desliga tudo)
+B1              Entrada   Botoeira de acionamento (pulso)
+
+SAÍDAS (15)
+Nome            Tipo      Descrição    
+                                      Repouso
+Led1            Saída     Sistema ligado (aceso quando não há emergência)    aceso
+BBK1            Saída     Bobina K1 (linha)                                  apagado
+BBK2            Saída     Bobina K2 (triângulo)                              apagado
+BBK3            Saída     Bobina K3 (estrela)                                apagado
+BBKT            Saída     Bobina do relê temporizador (contagem por software) apagado
+CT_3_4_B1       Saída     Contato indicativo de B1 acionada                  apagado
+CT_13_14_K1     Saída     Contato 13-14 de K1                                apagado
+CT_43_44_KT     Saída     Contato 43-44 de KT (alimenta BBKT)                apagado
+CT_15_18_KT     Saída     Contato 15-18 de KT (alimenta BBK3)                apagado
+CT_25_28_KT     Saída     Contato 25-28 de KT (alimenta BBK2)                apagado
+CT_21_22_K2     Saída     NF de K2 (intertravamento, trava K3)               ACESO
+CT_21_22_K3     Saída     NF de K3 (intertravamento, trava K2)               ACESO
+TERM_K1         Saída     Terminais K1 (linha): TT_1_2, TT_3_4, TT_5_6       apagado
+TERM_ESTRELA    Saída     Terminais estrela: TE_U2, TE_V2, TE_W2             apagado
+TERM_TRIANGULO  Saída     Terminais triângulo: TT_U2, TT_V2, TT_W2           apagado
+
+######################################################################################
+PORTUGOL FINAL
+######################################################################################
+
+algoritmo "PartidaEstrelaTriangulo"
+
+const
+   TEMPO_ESTRELA = 5000          // tempo da estrela em ms (PROVISÓRIO, definir o valor real)
+   TEMPO_MORTO   = 100           // tempo morto estrela -> triângulo em ms
+
+   ESTADO_PARADO      = 0        // aguardando B1
+   ESTADO_ESTRELA     = 1        // K1 e K3 ligados, contando o tempo da estrela
+   ESTADO_TEMPO_MORTO = 2        // K1 ligado, K3 e K2 desligados
+   ESTADO_TRIANGULO   = 3        // K1 e K2 ligados
+
+var
+// ---------- ENTRADAS (2 pinos) ----------
+
+   BB0 : logico                  // botoeira de emergência (verdadeiro = pressionada)
+   B1  : logico                  // botoeira de acionamento (verdadeiro = pressionada)
+
+// ---------- SAÍDAS (15 pinos) ----------
+
+   Led1 : logico                 // sistema ligado
+   BBK1 : logico                 // bobina K1 (linha)
+   BBK2 : logico                 // bobina K2 (triângulo)
+   BBK3 : logico                 // bobina K3 (estrela)
+   BBKT : logico                 // bobina do temporizador (software)
+
+   CT_3_4_B1   : logico          // indicativo de B1 acionada
+   CT_13_14_K1 : logico          // contato 13-14 de K1
+   CT_43_44_KT : logico          // contato 43-44 de KT
+   CT_15_18_KT : logico          // contato 15-18 de KT
+   CT_25_28_KT : logico          // contato 25-28 de KT
+   CT_21_22_K2 : logico          // NF de K2 (intertravamento)
+   CT_21_22_K3 : logico          // NF de K3 (intertravamento)
+
+   TERM_K1        : logico       // TT_1_2, TT_3_4, TT_5_6 (1 pino, 3 LEDs)
+   TERM_ESTRELA   : logico       // TE_U2, TE_V2, TE_W2 (1 pino, 3 LEDs)
+   TERM_TRIANGULO : logico       // TT_U2, TT_V2, TT_W2 (1 pino, 3 LEDs)
+
+   // ---------- VARIÁVEIS INTERNAS ----------
+
+   estado       : inteiro        // estado atual do ciclo
+   inicio_tempo : inteiro        // instante de início da contagem atual
+
+// ============================================================
+
+procedimento DesligarTudo()
+inicio
+   Led1 <- falso                 // Led1 apagado (volta a acender no teste de BB0)
+
+   BBK1 <- falso                 // desliga K1
+   BBK2 <- falso                 // desliga K2
+   BBK3 <- falso                 // desliga K3
+   BBKT <- falso                 // desliga temporizador
+
+   CT_3_4_B1   <- falso          // contato NA aberto
+   CT_13_14_K1 <- falso          // contato NA aberto
+   CT_43_44_KT <- falso          // contato NA aberto
+   CT_15_18_KT <- falso          // contato aberto em repouso
+   CT_25_28_KT <- falso          // contato aberto em repouso
+   CT_21_22_K2 <- verdadeiro     // NF fechado em repouso
+   CT_21_22_K3 <- verdadeiro     // NF fechado em repouso
+
+   TERM_K1        <- falso       // abre terminais K1
+   TERM_ESTRELA   <- falso       // abre terminais estrela
+   TERM_TRIANGULO <- falso       // abre terminais triângulo
+
+   estado <- ESTADO_PARADO       // volta ao início
+fimprocedimento
+
+// ============================================================
+
+inicio
+   DesligarTudo()                // começa em estado seguro
+
+   enquanto verdadeiro faca
+
+      // ----- 1. EMERGÊNCIA (testada em todas as fases) -----
+      se BB0 = verdadeiro entao
+         DesligarTudo()          // desliga tudo e volta ao início
+      senao
+         Led1 <- verdadeiro      // sistema ligado, liberado para B1
+
+         escolha estado
+
+         // ===== PARADO: aguardando B1 =====
+         caso ESTADO_PARADO
+            se B1 = verdadeiro entao
+               CT_3_4_B1   <- verdadeiro     // B1 acionada (permanece após soltar)
+               CT_13_14_K1 <- verdadeiro     // contato 13-14 de K1
+
+               BBK1     <- verdadeiro        // CT_3_4_B1 aciona K1 (linha)
+               TERM_K1  <- verdadeiro        // fecha TT_1_2, TT_3_4, TT_5_6
+
+               CT_43_44_KT <- verdadeiro     // libera caminho do temporizador
+               BBKT        <- verdadeiro     // aciona o relê temporizador
+               inicio_tempo <- LerTempo()    // inicia a contagem da estrela
+
+               CT_15_18_KT <- verdadeiro     // libera caminho de K3
+               se CT_21_22_K2 = verdadeiro entao   // intertravamento: K2 não pode estar ligado
+                  BBK3         <- verdadeiro       // energiza K3 (estrela)
+                  TERM_ESTRELA <- verdadeiro       // fecha TE_U2, TE_V2, TE_W2
+                  CT_21_22_K3  <- falso            // NF de K3 abre (trava K2)
+                  estado <- ESTADO_ESTRELA         // vai para ESTRELA
+               fimse
+            fimse
+
+         // ===== ESTRELA: aguardando fim do tempo =====
+         caso ESTADO_ESTRELA
+            se (LerTempo() - inicio_tempo) >= TEMPO_ESTRELA entao
+               CT_15_18_KT  <- falso             // fim do tempo: contato abre
+               BBK3         <- falso             // desenergiza K3
+               TERM_ESTRELA <- falso             // abre TE_U2, TE_V2, TE_W2
+               CT_21_22_K3  <- verdadeiro        // NF de K3 volta a fechar
+               // K1 (linha) permanece ligado
+               inicio_tempo <- LerTempo()        // inicia o tempo morto
+               estado <- ESTADO_TEMPO_MORTO      // vai para TEMPO MORTO
+            fimse
+
+         // ===== TEMPO MORTO: ~100 ms com os contatos abertos =====
+         caso ESTADO_TEMPO_MORTO
+            se (LerTempo() - inicio_tempo) >= TEMPO_MORTO entao
+               CT_25_28_KT <- verdadeiro         // contato fecha após o tempo morto
+               se CT_21_22_K3 = verdadeiro entao // intertravamento: K3 não pode estar ligado
+                  BBK2           <- verdadeiro   // energiza K2 (triângulo)
+                  TERM_TRIANGULO <- verdadeiro   // fecha TT_U2, TT_V2, TT_W2
+                  CT_21_22_K2    <- falso        // NF de K2 abre (trava K3)
+                  estado <- ESTADO_TRIANGULO     // vai para TRIÂNGULO
+               fimse
+            fimse
+
+         // ===== TRIÂNGULO: regime permanente =====
+         caso ESTADO_TRIANGULO
+            // K1 e K2 ligados, só BB0 desliga o sistema
+
+         fimescolha
+      fimse
+
+   fimenquanto
+fimalgoritmo
