@@ -24,7 +24,9 @@ Vídeo no YouTube: **[inserir link aqui]**
 |---|
 | ![Protótipo em bancada](images/Prototipo_Bancada.jpg) |
 
-Diagrama de blocos editável (draw.io): [abrir/baixar o arquivo](diagrams/Diagrama_de_Blocos_Estrela_Triangulo.drawio).
+
+Diagrama de blocos editável (draw.io):
+[abrir/baixar o arquivo](diagrams/Diagrama_de_Blocos_Estrela_Triangulo.drawio).
 ![Diagrama de blocos da partida estrela-triângulo](images/Diagrama_de_Blocos_Estrela_Triangulo.png)
 
 ### Como a sequência funciona
