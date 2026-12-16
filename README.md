@@ -16,7 +16,7 @@ A montagem é parcial e voltada ao ensino. Alguns componentes do circuito elétr
 
 ### Demonstração
 
-Vídeo no YouTube: **[inserir link aqui]**
+Vídeo no YouTube: **[https://youtube.com/shorts/yUFJBEn5TWg?feature=share]**
 
 ### Foto do Protótipo e Diagrama de Blocos
 
@@ -115,7 +115,7 @@ The hardware is a partial teaching simulation. Some parts of the complete electr
 
 ### Demonstration
 
-YouTube video: **[insert link here]**
+YouTube video: **[https://youtube.com/shorts/yUFJBEn5TWg?feature=share]**
 
 ### Sequence
 
