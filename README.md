@@ -20,13 +20,13 @@ Vídeo no YouTube: **[inserir link aqui]**
 
 ### Foto do protótipo e diagrama de blocos
 
-| Protótipo didático |
+| Protótipo Didático |
 |---|
 | ![Protótipo em bancada](images/Prototipo_Bancada.jpg) |
 
 
 
-Diagrama de blocos 
+Diagrama de Blocos 
 
 
 
