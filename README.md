@@ -18,7 +18,7 @@ A montagem é parcial e voltada ao ensino. Alguns componentes do circuito elétr
 
 Vídeo no YouTube: **[inserir link aqui]**
 
-### Foto do protótipo e diagrama de blocos
+### Foto do Protótipo e Diagrama de Blocos
 
 | Protótipo Didático |
 |---|
