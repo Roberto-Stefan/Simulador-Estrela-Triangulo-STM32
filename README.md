@@ -25,10 +25,13 @@ Vídeo no YouTube: **[inserir link aqui]**
 | ![Protótipo em bancada](images/Prototipo_Bancada.jpg) |
 
 
+
 Diagrama de blocos 
 
 
+
 ![Diagrama de blocos da partida estrela-triângulo](images/Diagrama_de_Blocos_Estrela_Triangulo.png)
+
 
 
 ### Como a sequência funciona
