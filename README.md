@@ -103,7 +103,7 @@ Cada saída representa um sinal de demonstração; os LEDs não são contatos ou
 
 ### Autor
 
-Roberto Leonel Stefan — Engenheiro Eletricista
+Roberto L. Stefan — Engenheiro Eletricista
 
 ## English
 
