@@ -172,6 +172,6 @@ This repository is for educational simulation only. The firmware and breadboard 
 
 ### Author
 
-Roberto Leonel Stefan — Electrical Engineer
+Roberto L. Stefan — Electrical Engineer
 
 
