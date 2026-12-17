@@ -3,6 +3,12 @@
 **Simulação educacional da lógica de comando com LEDs — NUCLEO-G474RE / STM32G474RE**
 
 > **Aviso de segurança:** este repositório documenta uma simulação didática. O firmware aciona LEDs que representam bobinas, contatos auxiliares e ligações do motor. O protótipo mostrado não é um painel de potência e não deve ser ligado diretamente a um motor real, a contatores de potência ou à rede elétrica. O circuito de potência, proteções, intertravamentos físicos e outros componentes necessários para uma instalação real não fazem parte desta montagem. Qualquer adaptação para controle de motor exige projeto elétrico próprio, componentes adequados, validação e supervisão de profissional qualificado.
+>
+[![Platform STM-32](https://img.shields.io/badge/Platform-STM32-blue?style=for-the-badge&logo=stmicroelectronics&logoColor=white)](https://www.st.com/content/st_com/en.html)
+[![Platform Arduino](https://img.shields.io/badge/Platform-Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)](https://www.arduino.cc/)
+[![Language C++](https://img.shields.io/badge/Language-C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](https://isocpp.org/)
+[![Platform KiCad](https://img.shields.io/badge/Platform-KiCad-314CB6?style=for-the-badge&logo=kicad&logoColor=white)](https://www.kicad.org/)
+[![Demo YouTube](https://img.shields.io/badge/DEMO-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/yYv495y8tKU)
 
 [Português](#português) | [English](#english)
 
